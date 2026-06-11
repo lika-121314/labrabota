@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор вкладов | Банковский калькулятор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0b2b40 0%, #1a4d5f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .header {
+            background: #f5b042;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            color: #1e2a3a;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #2c3e2f;
+        }
+
+        .form-container {
+            padding: 30px 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e2a3a;
+            font-size: 0.9rem;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            transition: 0.2s;
+            background: white;
+            font-family: inherit;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #f5b042;
+            box-shadow: 0 0 0 3px rgba(245, 176, 66, 0.2);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group span {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            padding-right: 35px;
+        }
+
+        button {
+            width: 100%;
+            background: #f5b042;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1e2a3a;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #e09d2c;
+            transform: scale(0.98);
+        }
+
+        .result {
+            background: #f0f7f4;
+            padding: 20px;
+            border-radius: 18px;
+            margin-top: 25px;
+            border-left: 5px solid #f5b042;
+        }
+
+        .result h3 {
+            color: #1e2a3a;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .result p {
+            color: #2c3e2f;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .error {
+            color: #d9534f;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .info-note {
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: #555;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Калькулятор вкладов</h1>
+            <p>Выберите условия и рассчитайте доходность</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Вид вклада -->
+            <div class="form-group">
+                <label>📌 Вид вклада</label>
+                <select id="depositType">
+                    <option value="replenishable">Пополняемый</option>
+                    <option value="urgent">Срочный</option>
+                </select>
+            </div>
+
+            <!-- Срок вклада (динамически меняется) -->
+            <div class="form-group">
+                <label>⏱️ Срок вклада</label>
+                <select id="depositTerm"></select>
+            </div>
+
+            <!-- Сумма вклада -->
+            <div class="form-group">
+                <label>💰 Сумма вклада (₽)</label>
+                <div class="input-group">
+                    <input type="number" id="amount" placeholder="Введите сумму" min="1000" step="1000" value="50000">
+                    <span>₽</span>
+                </div>
+            </div>
+
+            <!-- Кнопка -->
+            <button id="calcBtn">Рассчитать</button>
+
+            <!-- Результат -->
+            <div class="result" id="resultBlock">
+                <h3>📊 Результат расчёта</h3>
+                <p id="resultText">Заполните форму и нажмите «Рассчитать»</p>
+            </div>
+            <div class="info-note">
+                💡 Проценты начисляются в конце срока. Сумма вклада от 1 000 ₽.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные по вкладам: [срок (в месяцах), название для отображения, годовая ставка %]
+        const ratesData = {
+            replenishable: [
+                { months: 6, label: "6 месяцев", rate: 20 },
+                { months: 12, label: "1 год", rate: 22 },
+                { months: 18, label: "1,5 года", rate: 15 },
+                { months: 24, label: "2 года", rate: 10 }
+            ],
+            urgent: [
+                { months: 3, label: "3 месяца", rate: 20 },
+                { months: 6, label: "6 месяцев", rate: 22 },
+                { months: 9, label: "9 месяцев", rate: 23 },
+                { months: 12, label: "1 год", rate: 24 },
+                { months: 18, label: "1,5 года", rate: 18 },
+                { months: 24, label: "2 года", rate: 15 }
+            ]
+        };
+
+        // Элементы DOM
+        const typeSelect = document.getElementById('depositType');
+        const termSelect = document.getElementById('depositTerm');
+        const amountInput = document.getElementById('amount');
+        const calcBtn = document.getElementById('calcBtn');
+        const resultText = document.getElementById('resultText');
+
+        // Функция обновления списка сроков в зависимости от выбранного вида вклада
+        function updateTermOptions() {
+            const selectedType = typeSelect.value;
+            const terms = ratesData[selectedType];
+            
+            // Очистить select
+            termSelect.innerHTML = '';
+            
+            // Заполнить новыми опциями
+            terms.forEach(term => {
+                const option = document.createElement('option');
+                option.value = term.months;
+                option.textContent = term.label;
+                option.dataset.rate = term.rate;
+                termSelect.appendChild(option);
+            });
+        }
+
+        // Функция получения процентной ставки для выбранного срока
+        function getCurrentRate() {
+            const selectedType = typeSelect.value;
+            const selectedMonths = parseInt(termSelect.value);
+            const terms = ratesData[selectedType];
+            const found = terms.find(t => t.months === selectedMonths);
+            return found ? found.rate : 0;
+        }
+
+        // Функция валидации
+        function validate(amount) {
+            if (isNaN(amount) || amount <= 0) {
+                return { isValid: false, message: "❌ Введите корректную сумму вклада (число больше 0)" };
+            }
+            if (amount < 1000) {
+                return { isValid: false, message: "❌ Минимальная сумма вклада — 1 000 ₽" };
+            }
+            if (amount > 10000000) {
+                return { isValid: false, message: "⚠️ Сумма вклада не должна превышать 10 000 000 ₽" };
+            }
+            return { isValid: true, message: "" };
+        }
+
+        // Функция расчёта
+        function calculate() {
+            // Получаем значения
+            const depositType = typeSelect.options[typeSelect.selectedIndex].text;
+            const termMonths = parseInt(termSelect.value);
+            const termLabel = termSelect.options[termSelect.selectedIndex].text;
+            const rate = getCurrentRate();
+            let amount = parseFloat(amountInput.value);
+
+            // Валидация
+            const validation = validate(amount);
+            if (!validation.isValid) {
+                resultText.innerHTML = validation.message;
+                return;
+            }
+
+            // Округляем сумму
+            amount = Math.floor(amount);
+
+            // Расчёт: проценты за весь срок
+            // Формула: сумма * (ставка/100) * (срок_в_месяцах / 12)
+            const totalPercent = amount * (rate / 100) * (termMonths / 12);
+            const finalAmount = amount + totalPercent;
+
+            // Формирование сообщения (по требованию задания)
+            const message = `
+                ✅ <strong>Вид вклада:</strong> ${depositType}<br>
+                📅 <strong>Срок:</strong> ${termLabel}<br>
+                💵 <strong>Сумма вклада:</strong> ${amount.toLocaleString('ru-RU')} ₽<br>
+                📈 <strong>Годовая ставка:</strong> ${rate}%<br>
+                🎯 <strong>Итоговая сумма в конце срока:</strong> <span style="color:#1e6b3b; font-size:1.1rem;">${Math.round(finalAmount).toLocaleString('ru-RU')} ₽</span>
+            `;
+            resultText.innerHTML = message;
+        }
+
+        // Обработчики событий
+        typeSelect.addEventListener('change', () => {
+            updateTermOptions();
+            calculate(); // пересчитываем при смене вида
+        });
+
+        termSelect.addEventListener('change', () => {
+            calculate();
+        });
+
+        amountInput.addEventListener('input', () => {
+            calculate();
+        });
+
+        calcBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            calculate();
+        });
+
+        // Инициализация при загрузке страницы
+        updateTermOptions();
+        calculate();
+    </script>
+</body>
+</html>
